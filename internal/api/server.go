@@ -13,11 +13,12 @@ import (
 // Server holds what the http handlers need.
 type Server struct {
 	store *storage.JobStore
+	workers *storage.WorkerStore
 	queue *queue.Queue
 }
 
-func NewServer(store *storage.JobStore, queue *queue.Queue) *Server {
-	return &Server{store: store, queue: queue}
+func NewServer(store *storage.JobStore, workers *storage.WorkerStore, queue *queue.Queue) *Server {
+	return &Server{store: store, workers: workers, queue: queue}
 }
 
 // Routes connects each URL to the function that handles it.
@@ -31,6 +32,7 @@ func (s *Server) Routes() http.Handler {
 	})
 	r.Post("/v1/jobs", s.createJob)
 	r.Get("/v1/jobs/{id}", s.getJob)
+	r.Get("/v1/workers", s.listWorkers)
 
 	return r
 }
