@@ -37,7 +37,7 @@ func main() {
 		log.Fatalf("failed to ping Redis: %v", err)
 	}
 
-	server := api.NewServer(storage.NewJobStore(db), queue.New(rdb))
+	server := api.NewServer(storage.NewJobStore(db), storage.NewWorkerStore(db), queue.New(rdb))
 
 	log.Printf("API listening on %s", cfg.HTTPAddr)
 	if err := http.ListenAndServe(cfg.HTTPAddr, server.Routes()); err != nil {
