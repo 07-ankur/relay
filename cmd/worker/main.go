@@ -42,10 +42,21 @@ func main() {
 
 	// Tell the worker which code runs each job type.
 	jobHandlers := map[string]worker.Handler{
-		"send_email": handlers.SendEmail{},
+		"send_email":  handlers.SendEmail{},
 		"always_fail": handlers.AlwaysFail{},
+		"sleep":       handlers.Sleep{},
 	}
 
-	w := worker.New(cfg.WorkerQueue, queue.New(rdb), storage.NewJobStore(db), jobHandlers)
-	w.Run(ctx)
+	w := worker.New(worker.Options{
+		QueueName:       cfg.WorkerQueue,
+		Concurrency:     cfg.WorkerConcurrency,
+		ShutdownTimeout: cfg.ShutdownTimeout,
+		Queue:           queue.New(rdb),
+		Jobs:            storage.NewJobStore(db),
+		Workers:         storage.NewWorkerStore(db),
+		Handlers:        jobHandlers,
+	})
+	if err := w.Run(ctx); err != nil {
+		log.Fatalf("worker: %v", err)
+	}
 }
