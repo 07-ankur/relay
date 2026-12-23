@@ -21,7 +21,7 @@ type sleepPayload struct {
 func (Sleep) Execute(ctx context.Context, job *jobs.Job) error {
 	var p sleepPayload
 	if err := json.Unmarshal(job.Payload, &p); err != nil {
-		return fmt.Errorf("bad payload: %w", err)
+		return jobs.Permanent(fmt.Errorf("bad payload: %w", err))
 	}
 	if p.Seconds <= 0 {
 		p.Seconds = 5
