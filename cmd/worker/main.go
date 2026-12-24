@@ -45,6 +45,7 @@ func main() {
 		"send_email":  handlers.SendEmail{},
 		"always_fail": handlers.AlwaysFail{},
 		"sleep":       handlers.Sleep{},
+		"flaky":       handlers.Flaky{},
 	}
 
 	w := worker.New(worker.Options{
